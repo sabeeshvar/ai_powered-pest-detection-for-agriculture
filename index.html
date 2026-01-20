@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pasumai - AI-powered pest detection for agriculture. Protect your crops with advanced computer vision and machine learning.">
+    <meta name="keywords" content="pest detection, agriculture, AI, farming, crop protection">
+    <meta name="author" content="Pasumai">
+    <meta name="theme-color" content="#16a34a">
+    
+    <title>Pasumai - AI Pest Detection for Agriculture</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 gradient-bg z-50 flex items-center justify-center">
+        <div class="text-center text-white">
+            <div class="text-6xl mb-4">🌾</div>
+            <h1 class="text-4xl font-bold mb-2">Pasumai</h1>
+            <p class="text-lg opacity-80">AI-Powered Pest Detection</p>
+            <div class="mt-8 flex justify-center gap-2">
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0s;"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.4s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="mainNav" class="gradient-bg text-white shadow-lg fixed w-full top-0 z-40 hidden">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('landing')">
+                    <span class="text-3xl">🌾</span>
+                    <span class="text-2xl font-bold">PAI</span>
+                    <span class="text-sm opacity-80 hidden sm:inline">Pasumai</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#" class="nav-link hover:opacity-90" data-section="landing" onclick="showSection('landing')">Home</a>
+                    <a href="#" class="nav-link hover:opacity-90" data-section="detect" onclick="showSection('detect')">Detect Pest</a>
+                    <a href="#" class="nav-link hover:opacity-90" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</a>
+                    <a href="#" class="nav-link hover:opacity-90" data-section="about" onclick="showSection('about')">About</a>
+                </div>
+                
+                <!-- Auth Buttons (Desktop) -->
+                <div id="authButtons" class="hidden md:flex items-center gap-3">
+                    <button onclick="showSection('login')" class="px-4 py-2 rounded-lg hover:bg-white/20 transition">Login</button>
+                    <button onclick="showSection('register')" class="px-4 py-2 bg-white text-green-600 rounded-lg font-medium hover:bg-gray-100 transition">Sign Up</button>
+                </div>
+                
+                <!-- User Menu (Desktop) -->
+                <div id="userMenu" class="hidden items-center gap-3">
+                    <span id="userName" class="text-sm hidden sm:inline"></span>
+                    <div class="relative group">
+                        <button class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 hidden group-hover:block">
+                            <a href="#" onclick="showSection('profile')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user-circle mr-2"></i>Profile
+                            </a>
+                            <a href="#" onclick="showSection('dashboard')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-chart-bar mr-2"></i>Dashboard
+                            </a>
+                            <hr class="my-2">
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-red-600 hover:bg-gray-100">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuButton" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-white/20">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4">
+                <div class="flex flex-col gap-2">
+                    <a href="#" class="px-4 py-2 hover:bg-white/10 rounded-lg" onclick="showSection('landing')">Home</a>
+                    <a href="#" class="px-4 py-2 hover:bg-white/10 rounded-lg" onclick="showSection('detect')">Detect Pest</a>
+                    <a href="#" class="px-4 py-2 hover:bg-white/10 rounded-lg" onclick="showSection('dashboard')">Dashboard</a>
+                    <a href="#" class="px-4 py-2 hover:bg-white/10 rounded-lg" onclick="showSection('about')">About</a>
+                    <hr class="border-white/20 my-2">
+                    <div id="mobileAuthButtons" class="flex gap-2">
+                        <button onclick="showSection('login')" class="flex-1 px-4 py-2 rounded-lg hover:bg-white/20 transition">Login</button>
+                        <button onclick="showSection('register')" class="flex-1 px-4 py-2 bg-white text-green-600 rounded-lg font-medium">Sign Up</button>
+                    </div>
+                    <div id="mobileUserMenu" class="hidden">
+                        <a href="#" onclick="showSection('profile')" class="block px-4 py-2 hover:bg-white/10 rounded-lg">
+                            <i class="fas fa-user-circle mr-2"></i>Profile
+                        </a>
+                        <a href="#" onclick="logout()" class="block px-4 py-2 text-red-200 hover:bg-white/10 rounded-lg">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Section -->
+    <section id="landingSection" class="hidden pt-16">
+        <!-- Hero -->
+        <div class="gradient-bg text-white py-20">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col lg:flex-row items-center gap-12">
+                    <div class="lg:w-1/2 text-center lg:text-left">
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                            Protect Your Crops with <span class="text-yellow-300">AI</span>
+                        </h1>
+                        <p class="text-lg sm:text-xl opacity-90 mb-8">
+                            Pasumai uses advanced computer vision and machine learning to detect pests, 
+                            assess damage severity, and provide expert treatment recommendations.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                            <button onclick="showSection('detect')" class="px-8 py-4 bg-white text-green-600 rounded-xl font-bold text-lg hover:bg-gray-100 transition shadow-lg">
+                                <i class="fas fa-camera mr-2"></i>Start Detection
+                            </button>
+                            <button onclick="showSection('about')" class="px-8 py-4 border-2 border-white rounded-xl font-bold text-lg hover:bg-white/10 transition">
+                                Learn More
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <div class="relative">
+                            <div class="w-64 h-64 sm:w-80 sm:h-80 mx-auto bg-white/20 rounded-full flex items-center justify-center">
+                                <div class="text-8xl sm:text-9xl">🌱</div>
+                            </div>
+                            <div class="absolute top-0 left-4 sm:left-10 bg-white rounded-lg p-3 shadow-lg animate-bounce">
+                                <span class="text-2xl">🐛</span>
+                            </div>
+                            <div class="absolute bottom-10 right-4 sm:right-10 bg-white rounded-lg p-3 shadow-lg animate-bounce" style="animation-delay: 0.5s;">
+                                <span class="text-2xl">🔍</span>
+                            </div>
+                            <div class="absolute top-20 right-0 bg-white rounded-lg p-3 shadow-lg animate-bounce" style="animation-delay: 1s;">
+                                <span class="text-2xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-4">How Pasumai Works</h2>
+                <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
+                    Our AI-powered platform makes pest detection simple, accurate, and actionable
+                </p>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="card-hover bg-green-50 rounded-2xl p-8 text-center">
+                        <div class="w-20 h-20 mx-auto mb-6 gradient-bg rounded-full flex items-center justify-center">
+                            <i class="fas fa-upload text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">1. Upload Image</h3>
+                        <p class="text-gray-600">Take a photo of your crop's affected area and upload it to our platform</p>
+                    </div>
+                    
+                    <div class="card-hover bg-green-50 rounded-2xl p-8 text-center">
+                        <div class="w-20 h-20 mx-auto mb-6 gradient-bg rounded-full flex items-center justify-center">
+                            <i class="fas fa-brain text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">2. AI Analysis</h3>
+                        <p class="text-gray-600">Our CNN model analyzes the image to detect pests and assess damage severity</p>
+                    </div>
+                    
+                    <div class="card-hover bg-green-50 rounded-2xl p-8 text-center">
+                        <div class="w-20 h-20 mx-auto mb-6 gradient-bg rounded-full flex items-center justify-center">
+                            <i class="fas fa-prescription text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">3. Get Treatment</h3>
+                        <p class="text-gray-600">Receive personalized treatment recommendations and preventive measures</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="py-16 gradient-bg text-white">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">50+</div>
+                        <div class="opacity-80 text-sm sm:text-base">Pest Species</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">95%</div>
+                        <div class="opacity-80 text-sm sm:text-base">Accuracy Rate</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">10K+</div>
+                        <div class="opacity-80 text-sm sm:text-base">Farmers Helped</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">100+</div>
+                        <div class="opacity-80 text-sm sm:text-base">Crop Types</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="py-20 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-12">What Farmers Say</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">👨‍🌾</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800">Raman Kumar</div>
+                                <div class="text-sm text-gray-500">Rice Farmer, Tamil Nadu</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"Pasumai helped me identify brown planthopper infestation early. Saved 40% of my crop!"</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">👩‍🌾</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800">Lakshmi Devi</div>
+                                <div class="text-sm text-gray-500">Cotton Farmer, Gujarat</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"The organic treatment suggestions are excellent. My cotton is healthier than ever."</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">👨‍🔬</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800">Dr. Arun Sharma</div>
+                                <div class="text-sm text-gray-500">Agricultural Expert</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"As an expert, I recommend Pasumai to all farmers. The AI accuracy is impressive."</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="py-20 bg-white">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">Ready to Protect Your Crops?</h2>
+                <p class="text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Join thousands of farmers who trust Pasumai for accurate pest detection and treatment recommendations
+                </p>
+                <button onclick="showSection('register')" class="px-8 py-4 gradient-bg text-white rounded-xl font-bold text-lg hover:opacity-90 transition shadow-lg">
+                    <i class="fas fa-rocket mr-2"></i>Get Started Free
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="text-3xl">🌾</span>
+                            <span class="text-2xl font-bold">PAI</span>
+                        </div>
+                        <p class="text-gray-400">AI-powered pest detection for modern agriculture</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Quick Links</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" onclick="showSection('landing')" class="hover:text-white transition">Home</a></li>
+                            <li><a href="#" onclick="showSection('detect')" class="hover:text-white transition">Detect Pest</a></li>
+                            <li><a href="#" onclick="showSection('about')" class="hover:text-white transition">About Us</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Support</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                            <li><a href="#" class="hover:text-white transition">Contact Us</a></li>
+                            <li><a href="#" class="hover:text-white transition">FAQs</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Connect</h4>
+                        <div class="flex gap-4">
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <hr class="border-gray-700 my-8">
+                <div class="text-center text-gray-400">
+                    <p>&copy; 2024 Pasumai. All rights reserved. | Made with 💚 for Farmers</p>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- Login Section -->
+    <section id="loginSection" class="hidden min-h-screen pt-16 gradient-bg flex items-center justify-center">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md mx-4 fade-in">
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-4">🌾</div>
+                <h2 class="text-3xl font-bold text-gray-800">Welcome Back</h2>
+                <p class="text-gray-500">Sign in to your Pasumai account</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="email" id="loginEmail" required 
+                            class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition"
+                            placeholder="farmer@example.com">
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="password" id="loginPassword" required 
+                            class="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition"
+                            placeholder="••••••••">
+                        <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 text-green-600 rounded border-gray-300 focus:ring-green-500">
+                        <span class="ml-2 text-gray-600">Remember me</span>
+                    </label>
+                    <a href="#" class="text-green-600 hover:underline text-sm">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full py-3 gradient-bg text-white rounded-xl font-bold text-lg hover:opacity-90 transition">
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">Don't have an account? 
+                    <a href="#" onclick="showSection('register')" class="text-green-600 font-medium hover:underline">Sign Up</a>
+                </p>
+            </div>
+            
+            <div class="mt-6">
+                <div class="relative">
+                    <hr class="border-gray-300">
+                    <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4 text-gray-500 text-sm">or continue with</span>
+                </div>
+                <div class="mt-6 grid grid-cols-2 gap-4">
+                    <button class="py-3 border border-gray-300 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-50 transition">
+                        <i class="fab fa-google text-red-500"></i>
+                        <span>Google</span>
+                    </button>
+                    <button class="py-3 border border-gray-300 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-50 transition">
+                        <i class="fab fa-facebook text-blue-600"></i>
+                        <span>Facebook</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Register Section -->
+    <section id="registerSection" class="hidden min-h-screen pt-16 gradient-bg flex items-center justify-center py-8">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md mx-4 fade-in">
+            <div class="text-center mb-6">
+                <div class="text-5xl mb-4">🌾</div>
+                <h2 class="text-3xl font-bold text-gray-800">Create Account</h2>
+                <p class="text-gray-500">Join Pasumai and protect your crops</p>
+            </div>
+            
+            <form id="registerForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Full Name</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="regName" required 
+                            class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition"
+                            placeholder="Enter your name">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="email" id="regEmail" required 
+                            class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition"
+                            placeholder="farmer@example.com">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Role</label>
+                    <div class="relative">
+                        <i class="fas fa-users absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <select id="regRole" required 
+                            class="w-full pl-12 pr-10 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 appearance-none bg-white cursor-pointer transition">
+                            <option value="farmer">👨‍🌾 Farmer</option>
+                            <option value="expert">👨‍🔬 Agricultural Expert</option>
+                            <option value="admin">👨‍💼 Admin</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="password" id="regPassword" required minlength="6"
+                            class="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition"
+                            placeholder="Min. 6 characters">
+                        <button type="button" onclick="togglePassword('regPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="flex items-start cursor-pointer">
+                        <input type="checkbox" required class="w-4 h-4 text-green-600 rounded mt-1 border-gray-300 focus:ring-green-500">
+                        <span class="ml-2 text-gray-600 text-sm">I agree to the <a href="#" class="text-green-600 hover:underline">Terms of Service</a> and <a href="#" class="text-green-600 hover:underline">Privacy Policy</a></span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="w-full py-3 gradient-bg text-white rounded-xl font-bold text-lg hover:opacity-90 transition">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">Already have an account? 
+                    <a href="#" onclick="showSection('login')" class="text-green-600 font-medium hover:underline">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Section -->
+    <section id="detectSection" class="hidden pt-20 pb-12 min-h-screen bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">AI Pest Detection</h1>
+                <p class="text-gray-600 max-w-2xl mx-auto">Upload an image of your crop to detect pests, assess damage severity, and get treatment recommendations</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Upload Area -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-cloud-upload-alt text-green-600 mr-2"></i>Upload Image
+                    </h3>
+                    
+                    <div id="uploadZone" class="upload-zone rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('imageInput').click()">
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        <div id="uploadPlaceholder">
+                            <i class="fas fa-cloud-upload-alt text-5xl sm:text-6xl text-green-500 mb-4"></i>
+                            <p class="text-gray-600 mb-2">Drag and drop your image here</p>
+                            <p class="text-gray-400 text-sm">or click to browse</p>
+                            <p class="text-gray-400 text-xs mt-4">Supported: JPG, PNG, WEBP (Max 10MB)</p>
+                        </div>
+                        <div id="imagePreviewContainer" class="hidden relative">
+                            <img id="imagePreview" class="max-h-64 mx-auto rounded-lg">
+                            <div id="scanningOverlay" class="hidden absolute inset-0 bg-black/50 rounded-lg overflow-hidden">
+                                <div class="scanning-line"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-white text-lg font-medium pulse-animation">
+                                        <i class="fas fa-search mr-2"></i>Analyzing...
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="heatmapOverlay" class="hidden heatmap-overlay rounded-lg"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex gap-4">
+                        <button id="detectBtn" onclick="detectPest()" disabled 
+                            class="flex-1 py-3 gradient-bg text-white rounded-xl font-bold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-search mr-2"></i>Detect Pest
+                        </button>
+                        <button onclick="resetDetection()" class="px-6 py-3 border border-gray-300 rounded-xl font-medium hover:bg-gray-50 transition" title="Reset">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="font-medium text-gray-700 mb-3">Quick Sample Images</h4>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button onclick="useSampleImage('leaf')" class="p-3 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-center">
+                                <span class="text-2xl">🍃</span>
+                                <p class="text-xs text-gray-600 mt-1">Leaf</p>
+                            </button>
+                            <button onclick="useSampleImage('stem')" class="p-3 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-center">
+                                <span class="text-2xl">🌿</span>
+                                <p class="text-xs text-gray-600 mt-1">Stem</p>
+                            </button>
+                            <button onclick="useSampleImage('fruit')" class="p-3 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-center">
+                                <span class="text-2xl">🍅</span>
+                                <p class="text-xs text-gray-600 mt-1">Fruit</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results Area -->
+                <div id="resultsArea" class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-pie text-green-600 mr-2"></i>Detection Results
+                    </h3>
+                    
+                    <div id="noResults" class="text-center py-12">
+                        <div class="text-6xl mb-4">🔬</div>
+                        <p class="text-gray-500">Upload an image to see detection results</p>
+                    </div>
+                    
+                    <div id="detectionResults" class="hidden fade-in">
+                        <!-- Pest Info Card -->
+                        <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-5 mb-4">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <span class="text-sm text-green-600 font-medium">Detected Pest</span>
+                                    <h4 id="pestName" class="text-xl sm:text-2xl font-bold text-gray-800"></h4>
+                                    <p id="pestScientific" class="text-gray-500 text-sm italic"></p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm text-gray-500">Confidence</span>
+                                    <div id="confidenceScore" class="text-2xl sm:text-3xl font-bold text-green-600"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Severity & Crop -->
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="rounded-xl p-4 text-center text-white severity-low" id="severityCard">
+                                <span class="text-sm opacity-80">Severity Level</span>
+                                <div id="severityLevel" class="text-lg sm:text-xl font-bold mt-1"></div>
+                            </div>
+                            <div class="bg-gray-100 rounded-xl p-4 text-center">
+                                <span class="text-sm text-gray-500">Affected Crop</span>
+                                <div id="affectedCrop" class="text-lg sm:text-xl font-bold text-gray-800 mt-1"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Confidence Ring -->
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="relative w-28 h-28 sm:w-32 sm:h-32">
+                                <svg class="progress-ring w-full h-full">
+                                    <circle cx="64" cy="64" r="56" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                                    <circle id="progressCircle" cx="64" cy="64" r="56" stroke="#22c55e" stroke-width="8" fill="none" 
+                                        stroke-dasharray="352" stroke-dashoffset="352" stroke-linecap="round"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span id="confidenceText" class="text-xl sm:text-2xl font-bold text-gray-800"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex gap-3">
+                            <button onclick="showRecommendations()" class="flex-1 py-3 gradient-bg text-white rounded-xl font-medium hover:opacity-90 transition">
+                                <i class="fas fa-prescription mr-2"></i>View Treatment
+                            </button>
+                            <button onclick="saveReport()" class="px-4 py-3 border border-green-600 text-green-600 rounded-xl font-medium hover:bg-green-50 transition" title="Save Report">
+                                <i class="fas fa-save"></i>
+                            </button>
+                            <button onclick="shareReport()" class="px-4 py-3 border border-green-600 text-green-600 rounded-xl font-medium hover:bg-green-50 transition" title="Share Report">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboardSection" class="hidden pt-20 min-h-screen bg-gray-100">
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white shadow-lg min-h-screen fixed left-0 top-16 p-4 hidden lg:block">
+                <div class="space-y-2">
+                    <button onclick="switchDashboardTab('overview')" class="sidebar-link active w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition">
+                        <i class="fas fa-home w-5"></i>
+                        <span>Overview</span>
+                    </button>
+                    <button onclick="switchDashboardTab('reports')" class="sidebar-link w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 text-gray-600 hover:bg-gray-100 transition">
+                        <i class="fas fa-file-alt w-5"></i>
+                        <span>My Reports</span>
+                    </button>
+                    <button onclick="switchDashboardTab('analytics')" class="sidebar-link w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 text-gray-600 hover:bg-gray-100 transition">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Analytics</span>
+                    </button>
+                    <button onclick="switchDashboardTab('pestdb')" class="sidebar-link w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 text-gray-600 hover:bg-gray-100 transition">
+                        <i class="fas fa-bug w-5"></i>
+                        <span>Pest Database</span>
+                    </button>
+                    <button id="adminPanelBtn" onclick="switchDashboardTab('admin')" class="sidebar-link hidden w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 text-gray-600 hover:bg-gray-100 transition">
+                        <i class="fas fa-cog w-5"></i>
+                        <span>Admin Panel</span>
+                    </button>
+                </div>
+                
+                <div class="mt-8 p-4 bg-green-50 rounded-xl">
+                    <h4 class="font-bold text-green-800 mb-2">Need Help?</h4>
+                    <p class="text-sm text-green-700 mb-3">Contact our agricultural experts</p>
+                    <button class="w-full py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">
+                        <i class="fas fa-headset mr-2"></i>Get Support
+                    </button>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="flex-1 lg:ml-64 p-4 sm:p-6">
+                <!-- Mobile Dashboard Nav -->
+                <div class="lg:hidden mb-6 flex gap-2 overflow-x-auto pb-2">
+                    <button onclick="switchDashboardTab('overview')" class="px-4 py-2 bg-green-600 text-white rounded-lg whitespace-nowrap">Overview</button>
+                    <button onclick="switchDashboardTab('reports')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg whitespace-nowrap">Reports</button>
+                    <button onclick="switchDashboardTab('analytics')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg whitespace-nowrap">Analytics</button>
+                    <button onclick="switchDashboardTab('pestdb')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg whitespace-nowrap">Pest DB</button>
+                </div>
+                
+                <!-- Overview Tab -->
+                <div id="overviewTab" class="dashboard-tab">
+                    <div class="mb-6">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Welcome back, <span id="dashUserName">Farmer</span>!</h1>
+                        <p class="text-gray-500">Here's your crop health overview</p>
+                    </div>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="stat-card rounded-xl p-4 sm:p-5 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-xs sm:text-sm">Total Scans</p>
+                                    <p id="totalScans" class="text-2xl sm:text-3xl font-bold text-gray-800">0</p>
+                                </div>
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-camera text-green-600 text-lg sm:text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 sm:p-5 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-xs sm:text-sm">Pests Detected</p>
+                                    <p id="pestsDetected" class="text-2xl sm:text-3xl font-bold text-gray-800">0</p>
+                                </div>
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-bug text-red-600 text-lg sm:text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 sm:p-5 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-xs sm:text-sm">Crops Protected</p>
+                                    <p id="cropsProtected" class="text-2xl sm:text-3xl font-bold text-gray-800">0</p>
+                                </div>
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-seedling text-yellow-600 text-lg sm:text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 sm:p-5 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-xs sm:text-sm">Success Rate</p>
+                                    <p class="text-2xl sm:text-3xl font-bold text-gray-800">95%</p>
+                                </div>
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-blue-600 text-lg sm:text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity & Quick Actions -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Activity</h3>
+                            <div id="recentActivity" class="space-y-3">
+                                <p class="text-gray-500 text-center py-8">No recent activity</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="showSection('detect')" class="p-4 bg-green-50 rounded-xl text-center hover:bg-green-100 transition">
+                                    <i class="fas fa-camera text-2xl sm:text-3xl text-green-600 mb-2"></i>
+                                    <p class="font-medium text-gray-800 text-sm">New Scan</p>
+                                </button>
+                                <button onclick="switchDashboardTab('reports')" class="p-4 bg-blue-50 rounded-xl text-center hover:bg-blue-100 transition">
+                                    <i class="fas fa-history text-2xl sm:text-3xl text-blue-600 mb-2"></i>
+                                    <p class="font-medium text-gray-800 text-sm">View History</p>
+                                </button>
+                                <button onclick="switchDashboardTab('pestdb')" class="p-4 bg-yellow-50 rounded-xl text-center hover:bg-yellow-100 transition">
+                                    <i class="fas fa-book text-2xl sm:text-3xl text-yellow-600 mb-2"></i>
+                                    <p class="font-medium text-gray-800 text-sm">Pest Guide</p>
+                                </button>
+                                <button onclick="exportAllData()" class="p-4 bg-purple-50 rounded-xl text-center hover:bg-purple-100 transition">
+                                    <i class="fas fa-download text-2xl sm:text-3xl text-purple-600 mb-2"></i>
+                                    <p class="font-medium text-gray-800 text-sm">Export Data</p>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reports Tab -->
+                <div id="reportsTab" class="dashboard-tab hidden">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">My Reports</h1>
+                        <button onclick="showSection('detect')" class="px-4 py-2 gradient-bg text-white rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>New Scan
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500">Date</th>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500">Pest</th>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 hidden sm:table-cell">Crop</th>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500">Severity</th>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 hidden sm:table-cell">Confidence</th>
+                                        <th class="px-4 sm:px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportsTable" class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">No reports yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Tab -->
+                <div id="analyticsTab" class="dashboard-tab hidden">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">Analytics</h1>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Pest Distribution</h3>
+                            <div class="h-64 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="flex justify-center gap-4 mb-4 flex-wrap">
+                                        <div class="text-center">
+                                            <div class="w-14 h-14 sm:w-16 sm:h-16 bg-red-500 rounded-full flex items-center justify-center text-white font-bold">35%</div>
+                                            <p class="text-xs text-gray-500 mt-1">Aphids</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold">25%</div>
+                                            <p class="text-xs text-gray-500 mt-1">Mites</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-sm">20%</div>
+                                            <p class="text-xs text-gray-500 mt-1">Beetles</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xs">20%</div>
+                                            <p class="text-xs text-gray-500 mt-1">Others</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Severity Trends</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm text-gray-600">Low Severity</span>
+                                        <span class="text-sm font-medium">45%</span>
+                                    </div>
+                                    <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-green-500 rounded-full transition-all duration-500" data-severity="low" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm text-gray-600">Medium Severity</span>
+                                        <span class="text-sm font-medium">35%</span>
+                                    </div>
+                                    <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-yellow-500 rounded-full transition-all duration-500" data-severity="medium" style="width: 35%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm text-gray-600">High Severity</span>
+                                        <span class="text-sm font-medium">20%</span>
+                                    </div>
+                                    <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-red-500 rounded-full transition-all duration-500" data-severity="high" style="width: 20%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pest Database Tab -->
+                <div id="pestdbTab" class="dashboard-tab hidden">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">Pest Database</h1>
+                    
+                    <div class="mb-6">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="pestSearch" placeholder="Search pests by name, crop, or scientific name..." 
+                                class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 transition">
+                        </div>
+                    </div>
+                    
+                    <div id="pestGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Pest cards populated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Admin Tab -->
+                <div id="adminTab" class="dashboard-tab hidden">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">Admin Panel</h1>
+                    
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-white rounded-xl shadow p-4 sm:p-5">
+                            <p class="text-gray-500 text-xs sm:text-sm">Total Users</p>
+                            <p id="adminTotalUsers" class="text-2xl sm:text-3xl font-bold text-gray-800">0</p>
+                            <p class="text-green-600 text-xs sm:text-sm mt-2"><i class="fas fa-arrow-up mr-1"></i>12% this week</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow p-4 sm:p-5">
+                            <p class="text-gray-500 text-xs sm:text-sm">Total Scans</p>
+                            <p id="adminTotalScans" class="text-2xl sm:text-3xl font-bold text-gray-800">0</p>
+                            <p class="text-green-600 text-xs sm:text-sm mt-2"><i class="fas fa-arrow-up mr-1"></i>8% this week</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow p-4 sm:p-5">
+                            <p class="text-gray-500 text-xs sm:text-sm">Active Experts</p>
+                            <p class="text-2xl sm:text-3xl font-bold text-gray-800">12</p>
+                            <p class="text-gray-500 text-xs sm:text-sm mt-2">Online now</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow p-4 sm:p-5">
+                            <p class="text-gray-500 text-xs sm:text-sm">Pests in DB</p>
+                            <p class="text-2xl sm:text-3xl font-bold text-gray-800">8</p>
+                            <p class="text-blue-600 text-xs sm:text-sm mt-2 cursor-pointer"><i class="fas fa-plus mr-1"></i>Add new</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6 overflow-hidden">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">User Management</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">User</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Role</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 hidden sm:table-cell">Status</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 hidden sm:table-cell">Joined</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody" class="divide-y divide-gray-200">
+                                    <!-- Users populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profileSection" class="hidden pt-20 pb-12 min-h-screen bg-gray-50">
+        <div class="container mx-auto px-4 max-w-2xl">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="gradient-bg p-8 text-center text-white">
+                    <div class="w-24 h-24 bg-white/20 rounded-full mx-auto flex items-center justify-center mb-4">
+                        <i class="fas fa-user text-4xl"></i>
+                    </div>
+                    <h2 id="profileName" class="text-2xl font-bold"></h2>
+                    <p id="profileRole" class="opacity-80"></p>
+                </div>
+                
+                <div class="p-6">
+                    <form id="profileForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Full Name</label>
+                            <input type="text" id="profileNameInput" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 transition">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                            <input type="email" id="profileEmail" disabled
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl bg-gray-100 cursor-not-allowed">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                            <input type="tel" id="profilePhone" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 transition"
+                                placeholder="+91 98765 43210">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Location</label>
+                            <input type="text" id="profileLocation" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-green-500 transition"
+                                placeholder="Village, District, State">
+                        </div>
+                        <button type="submit" class="w-full py-3 gradient-bg text-white rounded-xl font-bold hover:opacity-90 transition">
+                            <i class="fas fa-save mr-2"></i>Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="aboutSection" class="hidden pt-20 pb-12 min-h-screen bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">About Pasumai</h1>
+                <p class="text-gray-600 max-w-2xl mx-auto">Empowering farmers with AI-powered pest detection technology</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">Our Mission</h2>
+                    <p class="text-gray-600 mb-4">
+                        Pasumai ("greenery" in Tamil) is dedicated to protecting crops and improving agricultural yields 
+                        through cutting-edge AI technology. Our mission is to make advanced pest detection accessible 
+                        to every farmer, regardless of their technical expertise.
+                    </p>
+                    <p class="text-gray-600">
+                        We combine computer vision, machine learning, and agricultural expertise to provide accurate 
+                        pest identification, severity assessment, and actionable treatment recommendations.
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="text-8xl sm:text-9xl">🌾</div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-12">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Our Technology</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-brain text-2xl text-green-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 mb-2">Deep Learning</h3>
+                        <p class="text-gray-600 text-sm">Convolutional Neural Networks trained on thousands of pest images</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-eye text-2xl text-blue-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 mb-2">Computer Vision</h3>
+                        <p class="text-gray-600 text-sm">Advanced image processing for accurate pest localization</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-database text-2xl text-yellow-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 mb-2">Expert Database</h3>
+                        <p class="text-gray-600 text-sm">Curated treatment recommendations from agricultural experts</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Contact Us</h2>
+                <div class="flex justify-center gap-8 flex-wrap">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-envelope text-green-600"></i>
+                        </div>
+                        <span class="text-gray-600">support@pasumai.ai</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-phone text-green-600"></i>
+                        </div>
+                        <span class="text-gray-600">+91 1800-123-4567</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Modal -->
+    <div id="recommendationsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto fade-in">
+            <div class="gradient-bg text-white p-6 rounded-t-2xl sticky top-0">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl sm:text-2xl font-bold">Treatment Recommendations</h3>
+                    <button onclick="closeRecommendations()" class="text-white/80 hover:text-white p-2">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <p id="recPestName" class="text-white/80 mt-2 text-sm sm:text-base"></p>
+            </div>
+            
+            <div class="p-6">
+                <!-- Organic Treatments -->
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fas fa-leaf text-green-600"></i>
+                        </span>
+                        Organic Treatments
+                    </h4>
+                    <ul id="organicTreatments" class="space-y-2 ml-11"></ul>
+                </div>
+                
+                <!-- Chemical Treatments -->
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <span class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fas fa-flask text-blue-600"></i>
+                        </span>
+                        Chemical Treatments
+                    </h4>
+                    <ul id="chemicalTreatments" class="space-y-2 ml-11"></ul>
+                </div>
+                
+                <!-- Preventive Measures -->
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <span class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fas fa-shield-alt text-yellow-600"></i>
+                        </span>
+                        Preventive Measures
+                    </h4>
+                    <ul id="preventiveMeasures" class="space-y-2 ml-11"></ul>
+                </div>
+                
+                <!-- Weather Advisory -->
+                <div class="bg-blue-50 rounded-xl p-4">
+                    <h4 class="font-bold text-blue-800 mb-2">
+                        <i class="fas fa-cloud-sun mr-2"></i>Weather Advisory
+                    </h4>
+                    <p id="weatherAdvice" class="text-blue-700 text-sm"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50 fade-in flex items-center gap-3">
+        <i id="toastIcon" class="fas fa-info-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTopBtn" onclick="scrollToTop()" class="hidden fixed bottom-20 right-4 w-12 h-12 gradient-bg text-white rounded-full shadow-lg hover:opacity-90 transition z-40">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript Files -->
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/detection.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
